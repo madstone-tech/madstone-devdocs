@@ -1,0 +1,18 @@
+# Vim
+*.swp
+*.swo
+*~
+
+# Neovim
+.netrwhist
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test files
+test/
+scratch/
+
+# Documentation build
+doc/tags

@@ -1,0 +1,647 @@
+*madstone-devdocs.txt*  DevDocs integration for Neovim
+
+                          DEDOC.NVIM
+                    DevDocs Integration Plugin
+
+Author:   Personal Configuration
+License:  Part of personal Neovim config
+Version:  1.0.0
+
+==============================================================================
+CONTENTS                                                      *madstone-devdocs-contents*
+
+    1. Introduction ............................ |madstone-devdocs-introduction|
+    2. Requirements ............................ |madstone-devdocs-requirements|
+    3. Quick Start ............................. |madstone-devdocs-quickstart|
+    4. Commands ................................ |madstone-devdocs-commands|
+    5. Keymaps ................................. |madstone-devdocs-keymaps|
+    6. Configuration ........................... |madstone-devdocs-configuration|
+    7. Functions ............................... |madstone-devdocs-functions|
+    8. Examples ................................ |madstone-devdocs-examples|
+    9. Troubleshooting ......................... |madstone-devdocs-troubleshooting|
+
+==============================================================================
+1. INTRODUCTION                                           *madstone-devdocs-introduction*
+
+madstone-devdocs.nvim is a comprehensive Neovim plugin that integrates the dedoc CLI
+tool (https://github.com/toiletbril/dedoc) for accessing DevDocs
+documentation offline.
+
+Features:
+  • Smart context detection - Auto-detects docset from filetype
+  • Telescope integration - Fuzzy search with live preview
+  • Beautiful UI - Floating windows with syntax highlighting
+  • Docset management - Browse, download, and remove 1000+ docsets
+  • Multiple search modes - Word, selection, cross-docset search
+  • Configurable - Every aspect can be customized
+
+==============================================================================
+2. REQUIREMENTS                                           *madstone-devdocs-requirements*
+
+Required:
+  • Neovim 0.8.0 or later
+  • dedoc CLI tool (install with: cargo install dedoc)
+  • telescope.nvim
+  • plenary.nvim
+
+Optional:
+  • Snacks.nvim (for better notifications)
+
+==============================================================================
+3. QUICK START                                             *madstone-devdocs-quickstart*
+
+First-time setup:
+>
+    " 1. Fetch list of available docsets
+    :MadstoneDevdocsFetch
+
+    " 2. Browse and download docsets
+    :MadstoneDevdocsList
+    " Press <CR> on docsets to download them
+
+    " 3. Use it!
+    " Place cursor on a keyword and press <leader>sd
+<
+
+Typical workflow:
+>
+    " Search word under cursor in detected docset
+    <leader>sd
+
+    " Search visual selection
+    " (Select text first, then press)
+    <leader>sd
+
+    " Search all installed docsets
+    <leader>sda
+
+    " Manage docsets
+    <leader>dl
+<
+
+==============================================================================
+4. COMMANDS                                                   *madstone-devdocs-commands*
+
+------------------------------------------------------------------------------
+MANAGEMENT COMMANDS
+
+:MadstoneDevdocsFetch[!]                                                   *:MadstoneDevdocsFetch*
+    Fetch the latest list of available docsets from DevDocs.
+    
+    Use ! to force overwrite existing list.
+    
+    Example: >
+        :MadstoneDevdocsFetch
+        :MadstoneDevdocsFetch!
+<
+
+:MadstoneDevdocsList                                                         *:MadstoneDevdocsList*
+    Open Telescope picker to browse and manage docsets.
+    
+    In the picker:
+      <CR>  - Download docset (if not installed) or search (if installed)
+      <C-d> - Force download/update docset
+      <C-x> - Remove docset
+      <Esc> - Cancel
+    
+    Example: >
+        :MadstoneDevdocsList
+<
+
+:MadstoneDevdocsDownload {docset}                                        *:MadstoneDevdocsDownload*
+    Download a specific docset.
+    
+    Use ! to force re-download.
+    Tab completion available for docset names.
+    
+    Example: >
+        :MadstoneDevdocsDownload rust
+        :MadstoneDevdocsDownload python~3.12
+        :MadstoneDevdocsDownload! react
+<
+
+:MadstoneDevdocsRemove {docset}                                            *:MadstoneDevdocsRemove*
+    Remove a downloaded docset.
+    
+    Tab completion available for installed docsets.
+    
+    Example: >
+        :MadstoneDevdocsRemove rust
+<
+
+------------------------------------------------------------------------------
+SEARCH COMMANDS
+
+:MadstoneDevdocsSearch {docset} [query]                                  *:MadstoneDevdocsSearch*
+    Search in a specific docset.
+    
+    If query is omitted, a prompt will appear.
+    Tab completion available for docset names.
+    
+    Example: >
+        :MadstoneDevdocsSearch rust
+        :MadstoneDevdocsSearch rust BufReader
+        :MadstoneDevdocsSearch javascript promise
+<
+
+:MadstoneDevdocsSearchAll [query]                                      *:MadstoneDevdocsSearchAll*
+    Search across all installed docsets.
+    
+    If query is omitted, a prompt will appear.
+    
+    Example: >
+        :MadstoneDevdocsSearchAll
+        :MadstoneDevdocsSearchAll async
+<
+
+:MadstoneDevdocsSearchWord                                            *:MadstoneDevdocsSearchWord*
+    Search for the word under cursor in the detected docset.
+    
+    Docset is auto-detected based on current filetype.
+    
+    Example: >
+        :MadstoneDevdocsSearchWord
+<
+
+:MadstoneDevdocsOpen {docset} {path}                                       *:MadstoneDevdocsOpen*
+    Open a specific documentation page.
+    
+    Example: >
+        :MadstoneDevdocsOpen rust std/io/struct.BufReader
+        :MadstoneDevdocsOpen javascript Array/map
+<
+
+==============================================================================
+5. KEYMAPS                                                       *madstone-devdocs-keymaps*
+
+Default keymaps (customizable in configuration):
+
+------------------------------------------------------------------------------
+NORMAL MODE
+
+<leader>sd                                                      *<leader>sd*
+    Search word under cursor in detected docset.
+    
+    The docset is automatically detected based on the current buffer's
+    filetype. If no mapping exists, a docset picker appears.
+
+<leader>sD                                                      *<leader>sD*
+    Open docset picker, then search.
+    
+    Allows manual selection of which docset to search in.
+
+<leader>sda                                                    *<leader>sda*
+    Search across all installed docsets.
+    
+    Opens a prompt for search query, then searches in all docsets
+    simultaneously.
+
+<leader>dl                                                      *<leader>dl*
+    Open docset management interface.
+    
+    Browse, download, and remove docsets.
+
+------------------------------------------------------------------------------
+VISUAL MODE
+
+<leader>sd                                         *v_<leader>sd*
+    Search visual selection in detected docset.
+    
+    Select text first, then press the keymap.
+
+------------------------------------------------------------------------------
+FLOAT WINDOW KEYMAPS
+
+When viewing documentation in a float window:
+
+q                                                              *madstone-devdocs-float-q*
+<Esc>                                                      *madstone-devdocs-float-<Esc>*
+    Close the documentation window.
+
+<C-d>                                                      *madstone-devdocs-float-<C-d>*
+<C-u>                                                      *madstone-devdocs-float-<C-u>*
+    Scroll down/up half a page.
+
+y                                                              *madstone-devdocs-float-y*
+    Copy entire documentation content to system clipboard.
+
+==============================================================================
+6. CONFIGURATION                                         *madstone-devdocs-configuration*
+
+Configure madstone-devdocs.nvim in your plugin spec (lua/plugins/madstone-devdocs.lua):
+>
+    return {
+      "madstone-devdocs.nvim",
+      opts = {
+        -- Your configuration here
+      },
+    }
+<
+
+------------------------------------------------------------------------------
+CONFIGURATION OPTIONS                                        *madstone-devdocs-config-opts*
+
+filetype_map                                            *madstone-devdocs-config-filetype*
+    Table mapping filetypes to docsets.
+    
+    Type: ~
+        table<string, string>
+    Default: ~
+        {
+          rust = "rust",
+          python = "python~3.12",
+          javascript = "javascript",
+          typescript = "typescript",
+          -- ... 30+ mappings
+        }
+    Example: ~
+>
+        opts = {
+          filetype_map = {
+            python = "python~3.13",
+            typescriptreact = "react",
+            myft = "my-docset",
+          },
+        }
+<
+
+float                                                      *madstone-devdocs-config-float*
+    Float window configuration.
+    
+    Type: ~
+        table
+    Default: ~
+        {
+          relative = "editor",
+          width = 0.8,
+          height = 0.85,
+          border = "rounded",
+          title = " Dedoc ",
+          title_pos = "center",
+        }
+    Example: ~
+>
+        opts = {
+          float = {
+            width = 0.9,
+            height = 0.9,
+            border = "double",
+          },
+        }
+<
+
+auto_fetch_days                                    *madstone-devdocs-config-auto-fetch*
+    Auto-fetch docset list every N days. Set to 0 to disable.
+    
+    Type: ~
+        number
+    Default: ~
+        7
+    Example: ~
+>
+        opts = {
+          auto_fetch_days = 30,  -- Monthly
+        }
+<
+
+telescope_preview                                *madstone-devdocs-config-telescope-preview*
+    Enable/disable Telescope preview pane.
+    
+    Type: ~
+        boolean
+    Default: ~
+        true
+    Example: ~
+>
+        opts = {
+          telescope_preview = false,
+        }
+<
+
+columns                                                  *madstone-devdocs-config-columns*
+    Fixed column width for documentation. Set to 0 for auto-detection.
+    
+    Type: ~
+        number
+    Default: ~
+        0
+    Example: ~
+>
+        opts = {
+          columns = 120,
+        }
+<
+
+line_numbers                                        *madstone-devdocs-config-line-numbers*
+    Show line numbers in documentation output.
+    
+    Type: ~
+        boolean
+    Default: ~
+        false
+    Example: ~
+>
+        opts = {
+          line_numbers = true,
+        }
+<
+
+notifications                                      *madstone-devdocs-config-notifications*
+    Enable/disable notification messages.
+    
+    Type: ~
+        boolean
+    Default: ~
+        true
+    Example: ~
+>
+        opts = {
+          notifications = false,
+        }
+<
+
+dedoc_path                                            *madstone-devdocs-config-madstone-devdocs-path*
+    Custom path to dedoc binary. Auto-detected if nil.
+    
+    Type: ~
+        string|nil
+    Default: ~
+        nil
+    Example: ~
+>
+        opts = {
+          dedoc_path = "/custom/path/to/dedoc",
+        }
+<
+
+cache_dir                                              *madstone-devdocs-config-cache-dir*
+    Custom cache directory. Uses stdpath("cache") if nil.
+    
+    Type: ~
+        string|nil
+    Default: ~
+        nil
+    Example: ~
+>
+        opts = {
+          cache_dir = "/custom/cache/path",
+        }
+<
+
+==============================================================================
+7. FUNCTIONS                                                 *madstone-devdocs-functions*
+
+Public API functions available via require("dedoc"):
+
+madstone-devdocs.setup({opts})                                             *madstone-devdocs.setup()*
+    Initialize the plugin with configuration.
+    
+    Parameters: ~
+        {opts}  (table|nil)  Configuration options
+    
+    Example: ~
+>
+        require("dedoc").setup({
+          auto_fetch_days = 7,
+        })
+<
+
+madstone-devdocs.search_word({opts})                                *madstone-devdocs.search_word()*
+    Search word under cursor in detected docset.
+    
+    Parameters: ~
+        {opts}  (table|nil)  Search options
+    
+    Example: ~
+>
+        require("dedoc").search_word()
+<
+
+madstone-devdocs.telescope.search_docset({docset}, {query}, {opts})
+                                                  *madstone-devdocs.telescope.search_docset()*
+    Search in specific docset using Telescope.
+    
+    Parameters: ~
+        {docset}  (string|nil)  Docset name
+        {query}   (string|nil)  Search query
+        {opts}    (table|nil)   Telescope options
+    
+    Example: ~
+>
+        require("dedoc").telescope.search_docset("rust", "BufReader")
+<
+
+madstone-devdocs.telescope.search_all({query}, {opts})      *madstone-devdocs.telescope.search_all()*
+    Search across all docsets using Telescope.
+    
+    Parameters: ~
+        {query}  (string|nil)  Search query
+        {opts}   (table|nil)   Telescope options
+    
+    Example: ~
+>
+        require("dedoc").telescope.search_all("async")
+<
+
+madstone-devdocs.telescope.manage_docsets({opts})      *madstone-devdocs.telescope.manage_docsets()*
+    Open docset management interface.
+    
+    Parameters: ~
+        {opts}  (table|nil)  Telescope options
+    
+    Example: ~
+>
+        require("dedoc").telescope.manage_docsets()
+<
+
+madstone-devdocs.commands.fetch({force})                          *madstone-devdocs.commands.fetch()*
+    Fetch docset list.
+    
+    Parameters: ~
+        {force}  (boolean|nil)  Force overwrite
+    
+    Returns: ~
+        (boolean, string|nil)  Success status and error message
+    
+    Example: ~
+>
+        local ok, err = require("dedoc").commands.fetch(true)
+<
+
+madstone-devdocs.commands.download({docset}, {force})          *madstone-devdocs.commands.download()*
+    Download a docset.
+    
+    Parameters: ~
+        {docset}  (string)       Docset name
+        {force}   (boolean|nil)  Force re-download
+    
+    Returns: ~
+        (boolean, string|nil)  Success status and error message
+    
+    Example: ~
+>
+        require("dedoc").commands.download("rust")
+<
+
+madstone-devdocs.config.get_docset_for_filetype({ft})
+                                          *madstone-devdocs.config.get_docset_for_filetype()*
+    Get docset name for a filetype.
+    
+    Parameters: ~
+        {ft}  (string|nil)  Filetype (uses current if nil)
+    
+    Returns: ~
+        (string|nil)  Docset name
+    
+    Example: ~
+>
+        local docset = require("dedoc").config.get_docset_for_filetype("rust")
+        -- Returns: "rust"
+<
+
+==============================================================================
+8. EXAMPLES                                                   *madstone-devdocs-examples*
+
+------------------------------------------------------------------------------
+BASIC USAGE
+
+Search word under cursor: >
+    -- In a Rust file, place cursor on "BufReader"
+    -- Press <leader>sd
+    -- Browse results and press <CR> to view
+<
+
+Search visual selection: >
+    -- Select text with visual mode
+    -- Press <leader>sd
+<
+
+Search specific docset: >
+    :MadstoneDevdocsSearch rust BufReader
+<
+
+------------------------------------------------------------------------------
+ADVANCED USAGE
+
+Custom filetype mapping: >
+    require("dedoc").config.add_filetype_map("myft", "my-docset")
+<
+
+Programmatic search: >
+    local dedoc = require("dedoc")
+    
+    -- Search in docset
+    madstone-devdocs.telescope.search_docset("rust", "Vec", {
+      layout_strategy = "vertical",
+    })
+    
+    -- Search all docsets
+    madstone-devdocs.telescope.search_all("promise")
+<
+
+Check if docset exists: >
+    local dedoc = require("dedoc")
+    if madstone-devdocs.commands.docset_exists("rust") then
+      print("Rust docset is installed")
+    end
+<
+
+Get local docsets: >
+    local docsets = require("dedoc").commands.get_local_docsets()
+    vim.print(docsets)  -- { "rust", "python", ... }
+<
+
+------------------------------------------------------------------------------
+WORKFLOW EXAMPLES
+
+Daily documentation lookup: >
+    1. Open code file
+    2. Place cursor on function name
+    3. Press <leader>sd
+    4. Browse and select result
+    5. Read documentation
+    6. Press q to close
+<
+
+Learning new library: >
+    1. :MadstoneDevdocsList
+    2. Download library docset (e.g., "react")
+    3. :MadstoneDevdocsSearch react hooks
+    4. Explore documentation
+    5. Use <leader>sd for quick lookups while coding
+<
+
+Cross-language development: >
+    1. Switch between files (.py, .js, .go)
+    2. <leader>sd automatically uses correct docset
+    3. Seamless context switching
+<
+
+==============================================================================
+9. TROUBLESHOOTING                                   *madstone-devdocs-troubleshooting*
+
+------------------------------------------------------------------------------
+COMMON ISSUES
+
+"dedoc binary not found" ~
+    Solution: Install dedoc CLI tool
+>
+        cargo install dedoc
+<
+    Verify installation:
+>
+        :!which dedoc
+<
+
+"No docsets available" ~
+    Solution: Fetch docset list first
+>
+        :MadstoneDevdocsFetch
+<
+
+"Docset not installed" ~
+    Solution: Download the docset
+>
+        :MadstoneDevdocsList
+        " Press <CR> on desired docset
+<
+
+"No docset configured for filetype" ~
+    Solution: Add custom mapping
+>
+        " In lua/plugins/madstone-devdocs.lua
+        opts = {
+          filetype_map = {
+            yourft = "appropriate-docset",
+          },
+        }
+<
+
+"Telescope not found" ~
+    Solution: Ensure telescope.nvim is installed
+>
+        :Lazy
+        " Look for telescope.nvim
+<
+
+------------------------------------------------------------------------------
+DEBUG INFORMATION
+
+Check plugin status: >
+    :lua vim.print(require("dedoc").config.options)
+<
+
+Check dedoc version: >
+    :!dedoc --version
+<
+
+List local docsets: >
+    :!dedoc list --local
+<
+
+View messages: >
+    :messages
+<
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
